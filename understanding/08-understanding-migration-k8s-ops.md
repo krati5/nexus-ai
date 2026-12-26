@@ -150,6 +150,59 @@ Foreign keys connect clusters, nodes, deployments, pods, incidents, alerts, and 
 
 The generated file contains 10 insert statements for nodes, 20 for deployments, 100 for pods, 4 for incidents, 200 for alerts, and 40 for on-call logs. It also inserts cluster data. The data includes synthetic timestamps and identifiers, so row counts should be learned from the SQL generator or actual database queries rather than guessed from line numbers.
 
+The following are simple illustrative examples for each table. They show the purpose of the columns and are not guaranteed to be exact rows in the migration file.
+
+### Example data
+
+#### `clusters`
+
+| cluster_id | name | region | environment | k8s_version | created_at |
+|---|---|---|---|---|---|
+| 1 | prod-us-east | us-east-1 | production | 1.29.3 | 2026-01-10 08:00:00+00 |
+| 2 | dev-eu-west | eu-west-1 | development | 1.29.3 | 2026-01-11 09:30:00+00 |
+
+#### `nodes`
+
+| node_id | cluster_id | node_type | cpu_cores | memory_gb | status |
+|---|---|---|---|---|---|
+| 101 | 1 | worker | 8 | 32 | Ready |
+| 102 | 1 | worker | 16 | 64 | Ready |
+
+#### `deployments`
+
+| deployment_id | name | namespace | replicas | image | version | cluster_id |
+|---|---|---|---|---|---|---|
+| 201 | payments-api | production | 3 | payments-api | v2.4.1 | 1 |
+| 202 | frontend | production | 2 | frontend | v1.8.0 | 1 |
+
+#### `pods`
+
+| pod_id | namespace | deployment_id | status | node_id |
+|---|---|---|---|---|
+| 301 | production | 201 | Running | 101 |
+| 302 | production | 201 | CrashLoopBackOff | 102 |
+
+#### `incidents`
+
+| incident_id | severity | cluster_id | started_at | resolved_at | mttr_minutes | rca_summary |
+|---|---|---|---|---|---|---|
+| 401 | P1 | 1 | 2026-02-10 10:00:00+00 | 2026-02-10 10:45:00+00 | 45 | Database connection pool exhausted |
+| 402 | P3 | 1 | 2026-02-11 14:10:00+00 | 2026-02-11 14:30:00+00 | 20 | A pod failed during a rolling deployment |
+
+#### `alerts`
+
+| alert_id | fired_at | severity | source_pod_id | alertname | resolved |
+|---|---|---|---|---|---|
+| 501 | 2026-02-10 09:55:00+00 | P1 | 302 | PodCrashLooping | TRUE |
+| 502 | 2026-02-11 14:05:00+00 | P3 | 301 | HighMemoryUsage | FALSE |
+
+#### `oncall_logs`
+
+| log_id | engineer | paged_at | incident_id | response_time_mins |
+|---|---|---|---|---|
+| 601 | alex@example.com | 2026-02-10 10:02:00+00 | 401 | 5 |
+| 602 | priya@example.com | 2026-02-11 14:12:00+00 | 402 | 8 |
+
 ## Running order
 
 The file header says to run it after:
