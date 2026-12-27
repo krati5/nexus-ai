@@ -1,15 +1,25 @@
+# Stable identifier for this evaluation question.
 - id: q-001
+  # The natural-language question sent to the system.
   question: "What is a Pod in Kubernetes?"
+  # Query type; "rag" means answer using retrieved documents.
   intent: rag
+  # Document(s) expected to contain the supporting information.
   golden_sources:
     - pods.html
+  # Important terms expected in the generated answer.
   golden_answer_keywords:
     - pod
     - container
     - namespace
+  # Evaluation feature this case is intended to demonstrate.
+  # baseline stands for naive dense RAG retrieval without any additional features (e.g., reranking, hybrid, HyDE, CRAG, etc.).
   demonstrates_feature: baseline
+  # Expected result when evaluated without the feature being tested.
   expected_baseline: pass
+  # Expected result when evaluated with the feature being tested.
   expected_with_feature: pass
+  # Human-readable context about why this question is included.
   notes: "Direct keyword match — naive dense RAG should retrieve pods.html cleanly."
 
 - id: q-002
