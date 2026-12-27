@@ -1,6 +1,6 @@
 # Understanding `eval/profiles.py`
 
-[`eval/profiles.py`](../eval/profiles.py) defines named feature configurations for evaluation runs. A profile is a dictionary of settings that the evaluation runner passes to its invoker for each question.
+[`eval/profiles.py`](../../eval/profiles.py) defines named feature configurations for evaluation runs. A profile is a dictionary of settings that the evaluation runner passes to its invoker for each question.
 
 The command-line runner imports `PROFILES`, uses its keys as the valid `--profile` choices, and passes the selected settings to `invoker.invoke()`. The profile describes which options to request; it does not implement retrieval or RAG features itself.
 
@@ -69,4 +69,4 @@ Because `run_ragas.py` builds its command-line choices from `PROFILES.keys()`, a
 
 ## Current workspace note
 
-The current `eval` directory does not include the `eval.invokers` module imported by the runner. Therefore, profile dictionaries can be inspected and the CLI can derive valid names from them, but the complete evaluation cannot run in this workspace until the invoker and the runner's other missing support modules are available.
+The evaluation invoker and supporting modules are present in the current workspace. A profile only supplies settings; the `ServiceInvoker` and application services still determine how those settings are applied.

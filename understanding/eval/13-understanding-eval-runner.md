@@ -1,10 +1,10 @@
 # Understanding `eval/run_ragas.py`
 
-[`eval/run_ragas.py`](../eval/run_ragas.py) is the command-line entry point for running the project's evaluation questions against the application. It collects each response, runs Ragas metrics and additional checks, then writes a JSON report and prints a summary.
+[`eval/run_ragas.py`](../../eval/run_ragas.py) is the command-line entry point for running the project's evaluation questions against the application. It collects each response, runs Ragas metrics and additional checks, then writes a JSON report and prints a summary.
 
 ## What this runner evaluates
 
-The runner uses question definitions loaded by [`eval/schema.py`](../eval/schema.py). For each question it asks the application for a response, records the answer and retrieved context, compares the response against expected data, and places the result in a report.
+The runner uses question definitions loaded by [`eval/schema.py`](../../eval/schema.py). For each question it asks the application for a response, records the answer and retrieved context, compares the response against expected data, and places the result in a report.
 
 The `--profile` option selects the application's feature configuration from `PROFILES`. A profile represents a set of flags used during the run, so different profiles can be compared using the same questions.
 
@@ -85,4 +85,4 @@ If there are no successful rows, the Ragas adapter is not called; the output sti
 
 ## Current workspace note
 
-In the current workspace, the `eval` directory does not contain several modules imported by this runner: `eval.invokers`, `eval.post_checks`, `eval.profiles`, `eval.ragas_adapter`, and `eval.reporting`. Unless those modules are supplied elsewhere at runtime, importing `eval.run_ragas` will fail before the evaluation can start.
+The runner's support modules (`invokers`, `post_checks`, `profiles`, `ragas_adapter`, and `reporting`) are present in the current `eval` directory. API invocation mode is still explicitly unimplemented; service mode is the available path.

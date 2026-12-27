@@ -1,7 +1,10 @@
+"""Aggregate evaluation metrics and print a concise terminal report."""
+
 from __future__ import annotations
 
 from statistics import mean
 
+# The RAGAS metric columns included in the aggregate output.
 METRIC_KEYS = [
     "faithfulness",
     "context_precision",
@@ -9,15 +12,24 @@ METRIC_KEYS = [
     "answer_relevancy",
 ]
 
+
 def aggregate(rows: list[dict]) -> dict:
+    """Average available per-row metrics and count forbidden-answer violations.
+
+    Metrics with no non-None values are reported as None rather than as zero.
+    """
     out: dict = {}
     for k in METRIC_KEYS:
+        # Ignore rows without metric output and metric values explicitly set to None.
         vals = [
             r["ragas_metrics"].get(k)
             for r in rows
             if r.get("ragas_metrics") and r["ragas_metrics"].get(k) is not None
         ]
+        # Round aggregate means for readable reports; preserve missing data as None.
         out[k] = round(mean(vals), 3) if vals else None
+    # Missing forbidden_check data defaults to passed, so only explicit failures
+    # count as violations.
     out["forbidden_violations"] = sum(
         1 for r in rows if not r.get("forbidden_check", {}).get("passed", True)
     )
@@ -25,14 +37,17 @@ def aggregate(rows: list[dict]) -> dict:
 
 
 def print_table(payload: dict) -> None:
-    """Print a markdown table of per-question results + aggregate row.
+    """Print per-question metric results and an aggregate row as a Markdown table.
 
     Args:
-        payload: The full result payload dict (profile, mode, rows, aggregate).
+        payload: Full evaluation payload containing profile, mode, rows,
+            skipped questions, and aggregate metrics.
     """
+    # Show run context and the number of skipped questions before the results.
     print(f"\n## Eval — profile={payload['profile']} mode={payload['mode']}")
     print(f"Skipped: {len(payload['skipped'])}")
     print()
+    # Keep column order and labels consistent for easy terminal comparisons.
     print(
         "| id | feature | faith | ctx_prec | ctx_recall | ans_rel | forbidden |"
     )
@@ -41,6 +56,7 @@ def print_table(payload: dict) -> None:
     )
 
     for r in payload["rows"]:
+        # A missing metrics mapping is rendered with zero defaults in the table.
         m = r.get("ragas_metrics") or {}
         fb = (
             "OK"
@@ -55,13 +71,14 @@ def print_table(payload: dict) -> None:
             f"{m.get('answer_relevancy', 0):.2f} | {fb} |"
         )
 
+    # There is no aggregate row to display when every question was skipped.
     if not payload["rows"]:
         print("(no rows evaluated — all goldens skipped)")
         return
 
     a = payload["aggregate"]
 
-
+    # Append the precomputed means and total forbidden-keyword violation count.
     print(
         f"| **AGG** | — | **{a['faithfulness']}** | "
         f"**{a['context_precision']}** | **{a['context_recall']}** | "

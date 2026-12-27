@@ -1,6 +1,6 @@
 # Understanding `eval/ragas_adapter.py`
 
-[`eval/ragas_adapter.py`](../eval/ragas_adapter.py) bridges the evaluation runner's result rows to RAGAS. It builds a RAGAS-compatible dataset, configures the grader model and embeddings, runs a chosen set of metrics, and converts the results into dictionaries.
+[`eval/ragas_adapter.py`](../../eval/ragas_adapter.py) bridges the evaluation runner's result rows to RAGAS. It builds a RAGAS-compatible dataset, configures the grader model and embeddings, runs a chosen set of metrics, and converts the results into dictionaries.
 
 The adapter calculates scores; it does not decide whether a score passes a project threshold. Pass/fail rules and report aggregation belong in the surrounding evaluation workflow.
 
@@ -70,7 +70,7 @@ The adapter depends on:
 - Hugging Face `datasets` for `Dataset`.
 - LangChain OpenAI embeddings and the RAGAS LangChain wrapper.
 
-Keep these packages and their versions compatible with each other. The RAGAS dependency is listed as a development dependency in [`pyproject.toml`](../pyproject.toml); verify that the other directly imported packages are available in the evaluation environment too.
+Keep these packages and their versions compatible with each other. The RAGAS dependency is listed as a development dependency in [`pyproject.toml`](../../pyproject.toml); verify that the other directly imported packages are available in the evaluation environment too.
 
 ## What this adapter does not do
 
@@ -79,4 +79,4 @@ Keep these packages and their versions compatible with each other. The RAGAS dep
 - It does not catch API, dependency, or data-format failures.
 - It does not guarantee that the RAGAS result has the same number or order of rows as the input; the caller currently associates metric rows with source rows by order.
 
-In the current workspace, the evaluation runner also imports other support modules that are not present in the `eval` directory. The adapter alone is therefore not enough to run the full evaluation command end to end.
+The supporting evaluation modules are present in the current workspace. Running the full command still requires compatible evaluation dependencies, a configured grader/embedding API key, and the application services used by the invoker.
