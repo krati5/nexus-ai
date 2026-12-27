@@ -1,8 +1,8 @@
 # Understanding `eval/schema.py`
 
-[`eval/schema.py`](../eval/schema.py) defines the rules for evaluation questions and loads them from a YAML file. It uses Pydantic to check that each question has the expected fields and values before the evaluation code uses it.
+[`eval/schema.py`](../../eval/schema.py) defines the rules for evaluation questions and loads them from a YAML file. It uses Pydantic to check that each question has the expected fields and values before the evaluation code uses it.
 
-The question records themselves live in files such as [`eval/seed_questions.yaml`](../eval/seed_questions.yaml).
+The question records themselves live in files such as [`eval/seed_questions.yaml`](../../eval/seed_questions.yaml).
 
 ## Allowed labels
 
