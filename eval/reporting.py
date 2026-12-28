@@ -1,5 +1,6 @@
 """Aggregate evaluation metrics and print a concise terminal report."""
 
+# BIG PICTURE: turns per-question results into averages and a printed table.
 from __future__ import annotations
 
 from statistics import mean
@@ -18,21 +19,26 @@ def aggregate(rows: list[dict]) -> dict:
 
     Metrics with no non-None values are reported as None rather than as zero.
     """
+    # Start empty, then add one average per metric.
     out: dict = {}
     for k in METRIC_KEYS:
+        # r["..."] fails if the key is absent; r.get("...") returns None instead.
         # Ignore rows without metric output and metric values explicitly set to None.
         vals = [
             r["ragas_metrics"].get(k)
             for r in rows
             if r.get("ragas_metrics") and r["ragas_metrics"].get(k) is not None
         ]
+        # Caution: a single NaN score makes this whole average NaN.
         # Round aggregate means for readable reports; preserve missing data as None.
         out[k] = round(mean(vals), 3) if vals else None
+    # sum(1 for ... if ...) is a common way to count matching items.
     # Missing forbidden_check data defaults to passed, so only explicit failures
     # count as violations.
     out["forbidden_violations"] = sum(
         1 for r in rows if not r.get("forbidden_check", {}).get("passed", True)
     )
+    # Example: {"faithfulness": 0.91, ..., "forbidden_violations": 0}
     return out
 
 
@@ -55,7 +61,10 @@ def print_table(payload: dict) -> None:
         "|----|---------|-------|----------|------------|---------|-----------|"
     )
 
+    # f"..." strings insert values inside {}. ":.2f" means two decimal places.
     for r in payload["rows"]:
+        # Caution: a missing score prints as 0.00, and a score stored as None
+        # would raise an error in the formatting below.
         # A missing metrics mapping is rendered with zero defaults in the table.
         m = r.get("ragas_metrics") or {}
         fb = (
