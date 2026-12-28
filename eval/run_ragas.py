@@ -75,6 +75,26 @@ def main() -> None:
             if g.demonstrates_feature in (args.filter, "baseline")
         ]
 
+    ## DIFFERENCE BETWEEN PROFILE AND FILTER:
+    # PROFILES controls the feature set/flags (e.g. naive, hybrid, hybrid+rerank etc).
+    # FILTER controls which questions are run (e.g. only "sql" questions).
+    # --filter matches the demonstrates_feature field in seed questions yaml, while --profile controls the flags passed to the application. The two are independent.
+
+    # python -m eval.run_ragas --profile naive --filter hyde --mode service
+    #   It runs the app with basic dense search, asks only the hyde and baseline questions (9 in total), and calls the app's Python function directly. The other mode, api, would go over HTTP, but it isn't implemented yet.
+
+    # The easy mistake is that --filter hyde does not turn HyDE on. It only selects questions. In the command above HyDE is off, because naive disables it.
+    # To see whether HyDE helps, keep the filter the same and change the profile:
+    # python -m eval.run_ragas --profile hybrid+rerank --filter hyde
+    # python -m eval.run_ragas --profile hybrid+rerank+hyde --filter hyde
+    # Both runs ask the same questions, and the only setting that differs is HyDE.
+
+    # You only need to ask three things about a run:
+
+    # Which questions? --filter checks each question's demonstrates_feature field in seed questions yaml.
+    # How should the app answer them? --profile sets the switches (which all features will be run. example: hybrid+rerank+crag runs hybrid and rerank and Crag).
+    # Can this question run at all? intent (field on seed questions yaml), together with --mode, decides that.
+
     # Service mode calls the application code directly. HTTP/API execution is
     # intentionally unavailable until Phase B is implemented.
     if args.mode == "service":
