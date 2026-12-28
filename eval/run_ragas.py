@@ -1,5 +1,10 @@
 """Command-line runner for the Ragas evaluation harness."""
 
+# BIG PICTURE: this is the file you run. Order of work:
+# options -> load questions -> ask the app -> score -> check -> save -> print.
+# Run from the project root:  python -m eval.run_ragas --profile naive
+# "from __future__ import annotations" (next line) lets type hints be written
+# freely; Python stores them as text instead of evaluating them immediately.
 from __future__ import annotations
 
 import argparse
@@ -9,6 +14,7 @@ import os
 import sys
 from pathlib import Path
 
+# Our own modules. The "eval." prefix is why you must run from the project root.
 from eval.invokers import ServiceInvoker, SkippedIntent
 from eval.post_checks import forbidden_keywords_check, source_overlap
 from eval.profiles import PROFILES
@@ -17,8 +23,11 @@ from eval.reporting import aggregate, print_table
 from eval.schema import load_goldens
 
 
+# "-> None" is a type hint: this function returns nothing.
 def main() -> None:
     """Parse options, run selected questions, and write an evaluation report."""
+    # argparse reads options typed after the command, builds --help text,
+    # and rejects values that are not listed in "choices".
     # Define the command-line options that control which questions and system
     # configuration are evaluated.
     ap = argparse.ArgumentParser(description="Run Ragas eval harness")
@@ -51,10 +60,13 @@ def main() -> None:
     )
     args = ap.parse_args()
 
+    # flags is a plain dictionary, e.g. {"search_mode": "dense", ...}
     # Resolve the selected feature flags and load/validate the YAML questions.
     flags = PROFILES[args.profile]
     goldens = load_goldens(args.questions)
 
+    # A list comprehension: build a new list, keeping items that pass the test.
+    # Caution: a misspelled filter is not rejected; only baseline questions remain.
     # Keep questions tagged for the requested feature plus baseline controls.
     if args.filter:
         goldens = [
@@ -76,16 +88,21 @@ def main() -> None:
     rows: list[dict] = []
     skipped: list[dict] = []
 
+    # g is one Golden object (see schema.py). Questions run one at a time.
     for g in goldens:
         try:
             resp, chunks = invoker.invoke(g.question, flags, g.intent)
         except SkippedIntent as e:
             skipped.append({"id": g.id, "reason": str(e)})
             continue
+        # Catches any other error so one bad question does not stop the run.
+        # Caution: real crashes end up in "skipped" and are left out of the averages.
         except Exception as e:
             skipped.append({"id": g.id, "reason": f"error: {e}"})
             continue
 
+        # One dictionary per answered question. resp is the app's response and
+        # chunks are the retrieved pieces of documents.
         # Map the question, system response, retrieved contexts, and expected
         # answer/source data into the shape consumed by the Ragas adapter.
         rows.append(
@@ -96,6 +113,8 @@ def main() -> None:
                 "question": g.question,
                 "answer": resp.answer,
                 "contexts": [c.text for c in chunks],
+                # The "correct answer" for RAGAS is only the keywords joined by commas,
+                # not a full sentence, so treat context scores with care.
                 "ground_truth": ", ".join(g.golden_answer_keywords),
                 "actual_sources": resp.sources,
                 "golden_sources": g.golden_sources,
@@ -103,9 +122,13 @@ def main() -> None:
             }
         )
 
+    # Scoring happens once for all rows. It calls a paid LLM. If it crashes
+    # here, nothing has been saved yet.
     # Do not call the metric runner with an empty dataset.
     metrics = run_ragas(rows) if rows else []
 
+    # zip pairs the first row with the first score, the second with the second,
+    # and so on. This relies on RAGAS keeping the input order.
     # Attach each metric result and the project's additional answer/source
     # checks to its corresponding row.
     for row, m in zip(rows, metrics):
@@ -119,6 +142,7 @@ def main() -> None:
 
     # Use one UTC timestamp for both the report name and its payload metadata.
     timestamp = datetime.datetime.now(datetime.timezone.utc)
+    # "A if condition else B": use --output if given, otherwise a timestamped name.
     out_path = (
         Path(args.output)
         if args.output
@@ -148,6 +172,7 @@ def main() -> None:
     print(f"\nWrote: {out_path}")
 
 
+# True when this file is run directly, False when another file imports it.
 if __name__ == "__main__":
     # Run the CLI only when this file is executed directly or with -m.
     main()

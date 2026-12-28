@@ -1,9 +1,14 @@
 
 """Deterministic checks applied to evaluation answers and cited sources."""
 
+# BIG PICTURE: simple rule-based checks. No LLM, so they are free and give
+# the same result every time.
 from __future__ import annotations
 
 
+# Example: ("Use your kubeconfig", ["kubeconfig"])
+# gives {"passed": False, "hits": ["kubeconfig"]}
+# A harmless sentence containing the word also fails.
 def forbidden_keywords_check(answer: str, forbidden: list[str]) -> dict:
     """Return whether any forbidden term appears in the answer.
 
@@ -16,6 +21,9 @@ def forbidden_keywords_check(answer: str, forbidden: list[str]) -> dict:
     return {"passed": not hits, "hits": hits}
 
 
+# Example: actual ["docs/Pods.html"], golden ["pods.html", "images.html"]
+# gives overlap_pct 0.5, matched ["pods"], missed ["images"]
+# Extra, unexpected sources do not lower the score.
 def source_overlap(actual: list[str], golden: list[str]) -> dict:
     """Compare actual and expected source filenames, ignoring paths/extensions.
 
@@ -31,6 +39,7 @@ def source_overlap(actual: list[str], golden: list[str]) -> dict:
     # Sets avoid counting repeated citations more than once.
     actual_set = {_norm(s) for s in actual}
     golden_set = {_norm(s) for s in golden}
+    # "&" between sets keeps only the items found in both.
     overlap = actual_set & golden_set
 
     return {
