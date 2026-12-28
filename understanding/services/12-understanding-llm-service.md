@@ -1,8 +1,8 @@
 # Understanding `app/services/llm_service.py`
 
-[`app/services/llm_service.py`](../app/services/llm_service.py) provides two small wrappers around the OpenAI chat-completions API. One requests a normal answer; the other requests a JSON-formatted response.
+[`app/services/llm_service.py`](../../app/services/llm_service.py) provides two small wrappers around the OpenAI chat-completions API. One requests a normal answer; the other requests a JSON-formatted response.
 
-The module reads its API key and default model names from [`app/config.py`](../app/config.py).
+The module reads its API key and default model names from [`app/config.py`](../../app/config.py).
 
 ## Shared OpenAI client
 
