@@ -8,7 +8,7 @@ from app.config import settings
 
 
 from app.middleware.auth import User, require_admin
-from app.services.query_cache_service import query_cache
+# from app.services.query_cache_service import query_cache
 
 router = APIRouter(tags=["admin"])
 
