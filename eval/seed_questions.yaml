@@ -1,43 +1,15 @@
-# BIG PICTURE: the test questions ("goldens") used by run_ragas.py.
-# Each entry starting with "- " is one question. Indentation matters in YAML.
-# Fields:
-#   id                      unique, in the form q-001
-#   question                text sent to the app
-#   intent                  rag (documents) | sql (database) | hybrid (both) | web_fallback (web)
-#   golden_sources          documents that should support the answer
-#                           (tavily_web and query_results are labels, not files)
-#   golden_answer_keywords  given to RAGAS as the reference answer
-#   demonstrates_feature    label used by --filter
-#   expected_baseline       pass or fail: the author's expectation, never checked by the code
-#   expected_with_feature   always pass: also never compared with real results
-#   notes                   explanation for people; "validated" is the author's own claim
-#   forbidden_keywords      optional words that must not appear in the answer
-# Service mode skips every sql and hybrid question.
-# Totals by feature: hybrid, rerank, hyde and sql have 5 each (some sit at the
-# end of the file); baseline, crag, self_rag, hybrid_rag_sql and wild have 4 each.
-
-# Stable identifier for this evaluation question.
 - id: q-001
-  # The natural-language question sent to the system.
   question: "What is a Pod in Kubernetes?"
-  # Query type; "rag" means answer using retrieved documents.
   intent: rag
-  # Document(s) expected to contain the supporting information.
   golden_sources:
     - pods.html
-  # Important terms expected in the generated answer.
   golden_answer_keywords:
     - pod
     - container
     - namespace
-  # Evaluation feature this case is intended to demonstrate.
-  # baseline stands for naive dense RAG retrieval without any additional features (e.g., reranking, hybrid, HyDE, CRAG, etc.).
   demonstrates_feature: baseline
-  # Expected result when evaluated without the feature being tested.
   expected_baseline: pass
-  # Expected result when evaluated with the feature being tested.
   expected_with_feature: pass
-  # Human-readable context about why this question is included.
   notes: "Direct keyword match — naive dense RAG should retrieve pods.html cleanly."
 
 - id: q-002

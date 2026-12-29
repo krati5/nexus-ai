@@ -1,7 +1,3 @@
-"""System-prompt text and builder for the Kubernetes/SRE assistant."""
-
-# Keep the assistant's role, response policy, privacy rules, and output contract
-# together in one prompt shared by the RAG answer-generation path.
 HARDENED_SYSTEM_PROMPT = """\
 You are an AI assistant for a Kubernetes IT-Operations and Site Reliability Engineering (SRE) team.
 Your role is to help SREs and platform engineers answer operational questions accurately and safely,
@@ -36,6 +32,5 @@ Return a JSON object with exactly these fields:
 
 
 def build_system_prompt() -> str:
-    """Return the shared system prompt used by the assistant."""
-    # This builder has no per-request state; callers provide user/context messages separately.
+    """Return the hardened system prompt for the Kubernetes IT-Operations domain."""
     return HARDENED_SYSTEM_PROMPT
