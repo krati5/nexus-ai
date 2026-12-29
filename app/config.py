@@ -1,20 +1,10 @@
-from functools import lru_cache
-
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(
-        env_file=".env",
-        env_file_encoding="utf-8",
-        extra="ignore",
-    )
-
-    app_name: str = "Nexus AI"
-    debug: bool = True
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
     openai_api_key: str = ""
-    groq_api_key: str = ""
     llm_model_answer: str = "gpt-4o"
     llm_model_grader: str = "gpt-4o-mini"
     embedding_model: str = "text-embedding-3-small"
@@ -22,7 +12,7 @@ class Settings(BaseSettings):
     qdrant_url: str = "http://localhost:6333"
     qdrant_collection: str = "documents"
 
-    database_url: str = "postgresql://postgres:postgres@localhost:5432/nexus_ai"
+    database_url: str = "postgresql://postgres:postgres@localhost:5432/adv_rag"
 
     upstash_redis_url: str = ""
     upstash_redis_token: str = ""
@@ -82,10 +72,17 @@ class Settings(BaseSettings):
     log_json: bool = False
     log_level: str = "INFO"
 
-@lru_cache
-def get_settings() -> Settings:
-    return Settings()
 
 
-# Export the shared settings object imported throughout the application.
-settings = get_settings()
+settings = Settings()
+
+
+
+
+    
+
+
+
+    
+
+
